@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mensajes de Amor Animados (Profesional)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --heart-color: #ff6b81; /* Un color de corazón más vivo */
+            --bg-start: #fce4ec; /* Color de fondo */
+            --bg-end: #ffebee;
+            --text-color: #fff;
+            --container-bg-start: #ff9a9e;
+            --container-bg-end: #fad0c4;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, var(--bg-start) 0%, var(--bg-end) 100%);
+            font-family: 'Dancing Script', cursive; /* Fuente más elegante */
+            overflow: hidden;
+            position: relative; /* Necesario para los corazones absolutos */
+        }
+
+        .love-container {
+            text-align: center;
+            position: relative;
+            padding: 40px 30px; /* Más padding */
+            background: linear-gradient(135deg, var(--container-bg-start) 0%, var(--container-bg-end) 100%);
+            border-radius: 20px; /* Más redondeado */
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3), 0 0 0 5px rgba(255, 255, 255, 0.5) inset; /* Sombra más pronunciada y borde interior */
+            overflow: hidden;
+            width: 90%;
+            max-width: 600px;
+            min-height: 200px; /* Altura mínima para centrar el mensaje */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .message-display {
+            font-size: 2.5em; /* Tamaño de fuente más grande */
+            color: var(--text-color);
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.4); /* Sombra de texto más intensa */
+            opacity: 0;
+            transform: translateY(20px) scale(0.9);
+            transition: opacity 1s ease-in-out, transform 1s ease-in-out; /* Transición suave */
+            position: absolute; /* Para que solo uno se muestre */
+            width: 80%;
+        }
+
+        .message-display.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Animación de los corazones flotantes */
+        .heart {
+            position: absolute;
+            background-color: var(--heart-color);
+            transform: rotate(-45deg);
+            pointer-events: none;
+            opacity: 0; /* Empiezan invisibles */
+            animation: floatHeart 15s forwards ease-out; /* 'forwards' mantiene el estado final (opacity: 0) */
+        }
+
+        .heart::before,
+        .heart::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: var(--heart-color);
+            border-radius: 50%;
+        }
+
+        .heart::before {
+            top: -50%;
+            left: 0;
+        }
+
+        .heart::after {
+            left: 50%;
+            top: 0;
+        }
+
+        @keyframes floatHeart {
+            0% { transform: translateY(0) rotate(-45deg) scale(0.5); opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(-45deg) scale(1.5); opacity: 0; }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 600px) {
+            .love-container {
+                padding: 30px 20px;
+                border-radius: 15px;
+            }
+            .message-display {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="love-container" id="loveContainer">
+        </div>
+
+    <script>
+        const messages = [
+            "hola.",
+            "soy yo de nuevo.",
+            "se que no siempre soy lo sufuciente maduro pero trato de dar la mejor version de mi.",
+            "Estoy siendo lo que necesitas, estoy siendo yo.",
+            "Gracias por legirme.",
+            "Gracias por obligarme.",
+            "Se que no suena muy romantico pero gracias, sino lo hubieras hechono pasarian cosas lindas como las que hemos vivido.",
+            "infinitamente gracias, TE QUIERO."
+        ];
+
+        let currentMessageIndex = 0;
+        const messageDisplayDiv = document.createElement('div');
+        messageDisplayDiv.className = 'message-display';
+        document.getElementById('loveContainer').appendChild(messageDisplayDiv);
+
+        function showNextMessage() {
+            messageDisplayDiv.classList.remove('active'); // Ocultar el mensaje actual
+
+            setTimeout(() => {
+                messageDisplayDiv.textContent = messages[currentMessageIndex];
+                messageDisplayDiv.classList.add('active'); // Mostrar el nuevo mensaje
+
+                currentMessageIndex = (currentMessageIndex + 1) % messages.length;
+            }, 1000); // Esperar 1 segundo para la transición de salida antes de cambiar el texto
+        }
+
+        // Mostrar el primer mensaje inmediatamente
+        messageDisplayDiv.textContent = messages[currentMessageIndex];
+        messageDisplayDiv.classList.add('active');
+        currentMessageIndex = (currentMessageIndex + 1) % messages.length;
+
+        // Cambiar el mensaje cada 4 segundos
+        setInterval(showNextMessage, 5000); // Duración total de cada mensaje (1s fade-out + 1s cambio + 1s fade-in + 2s visible = 5s)
+
+
+        // Función para crear un corazón flotante
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            const size = Math.random() * 20 + 10; // Tamaño entre 10px y 30px
+            heart.style.width = `${size}px`;
+            heart.style.height = `${size}px`;
+            heart.style.left = `${Math.random() * 100}%`; // Posición horizontal aleatoria
+            heart.style.animationDuration = `${Math.random() * 8 + 7}s`; // Duración de animación entre 7s y 15s
+            heart.style.animationDelay = `${Math.random() * -5}s`; // Retraso negativo para que algunos empiecen a mitad
+            document.body.appendChild(heart);
+
+            // Eliminar el corazón después de que termine su animación para no sobrecargar el DOM
+            heart.addEventListener('animationend', () => {
+                heart.remove();
+            });
+        }
+
+        // Generar corazones continuamente
+        setInterval(createHeart, 300); // Crear un corazón cada 300ms
+    </script>
+</body>
+</html>
